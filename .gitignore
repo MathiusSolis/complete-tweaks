@@ -1,0 +1,12 @@
+build/
+*.o
+*.bin
+*.asi
+src/cave_code.h
+dist/
+*.log
+# never commit game files or decrypted executables
+*.exe
+*.dll
+*.dat
+*.DAT

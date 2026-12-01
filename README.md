@@ -6,6 +6,8 @@
 > needed to check, rebuild or improve the work is in this repository, so that someone with that expertise can verify
 > it or take it further. See [docs/RESEARCH.md](docs/RESEARCH.md).
 
+**English** · [Español](README.es.md)
+
 A small mod for **LEGO Star Wars: The Complete Saga** (PC, Steam) that bundles four fixes in one `.asi`:
 
 - **Stud pickup:** your character picks up studs **as soon as they land where you stand**, the way LEGO Star Wars

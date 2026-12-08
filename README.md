@@ -1,24 +1,20 @@
-# CompleteTweaks
+# complete-tweaks
 
-> **Made with AI.** The reverse engineering, the patch, and this documentation were done by an AI assistant
-> (Claude, by Anthropic), working live on the game with the author, who tested every step in-game and decided how
-> the result should look. The author is a programmer, but not a low-level/x86 or game modding specialist. Everything
-> needed to check, rebuild or improve the work is in this repository, so that someone with that expertise can verify
-> it or take it further. See [docs/RESEARCH.md](docs/RESEARCH.md).
+> **Made with AI.** The reverse engineering, the patch and this documentation were done by an AI assistant
+> (Claude, by Anthropic), working on the game live with the author. The author tested every step in the game and
+> decided how the result should look. He is a programmer, but not a specialist in low-level/x86 or game modding.
+> Everything needed to check, rebuild or improve the work is in this repository, so someone with that experience can
+> verify it or take it further. See [docs/RESEARCH.md](docs/RESEARCH.md).
 
 **English** · [Español](README.es.md)
 
-A small mod for **LEGO Star Wars: The Complete Saga** (PC, Steam) that bundles four fixes in one `.asi`:
+**complete-tweaks** is a small mod for **LEGO Star Wars: The Complete Saga** (PC, Steam) that bundles four fixes in
+one `.asi`:
 
 - **Stud pickup:** your character picks up studs **as soon as they land where you stand**, the way LEGO Star Wars
   II and later LEGO games feel, instead of waiting for every stud to finish bouncing.
-- **Three stutter fixes:** it removes the hitches the game makes while it preloads the next part of a level in the
+- **Three stutter fixes:** they remove the hitches the game causes while it preloads the next part of a level in the
   background and while it compiles shaders during play.
-
-CompleteTweaks **replaces** the earlier StudGrab and
-StutterFix mods, which it contains with exactly the same behaviour,
-addresses and checks. Do not use them together: when installing CompleteTweaks, **delete `StudGrab.asi`,
-`StudGrab.ini`, `StutterFix.asi`** (and, if you like, the `StutterFix-cache` folder) from the game folder.
 
 ## What it fixes
 
@@ -47,9 +43,9 @@ Each level is split into sections. While you play, the game loads the section be
 background thread, so that walking into it is instant. Two things in that system cause visible stutter, on
 Windows and on Linux alike, and regardless of disk speed:
 
-| Problem | Where you notice it | What the game does | CompleteTweaks |
+| Problem | Where you notice it | What the game does | complete-tweaks |
 |---|---|---|---|
-| **Preload ping-pong** | Constant hitches while you stay in one area, every time you go there. Example: Episode I chapter 2, where the high-jump character pulls the pillars down. | It only has room for one preloaded section. When two exits are about equally far, the "nearest" one keeps flipping, and the game loads section A, throws it away, loads C, throws it away... about twice a second, nonstop. | The section already preloaded is kept until another exit is clearly closer (hysteresis). |
+| **Preload ping-pong** | Constant hitches while you stay in one area, every time you go there. Example: Episode I chapter 2, where the high-jump character pulls the pillars down. | It only has room for one preloaded section. When two exits are about equally far, the "nearest" one keeps flipping, and the game loads section A, throws it away, loads C, throws it away... about twice a second, nonstop. | The section that is already preloaded is kept until another exit is clearly closer (hysteresis). |
 | **Shader compilation** | A hard hitch of 100-700 ms the first time a new material, effect or cutscene appears in a session: in the middle of levels, in cutscenes, after loads. Gone after a restart of the level, back after a restart of the game. | The engine compiles its shaders from HLSL source at run time with `D3DXCompileShader`, on the loader thread, **while holding the engine's render lock**. The main thread needs that lock to draw a frame, so it waits until the compile is done. | The render lock is released while a shader compiles (compiling never touches the graphics device) and taken back afterwards, so the game keeps drawing. Compiled shaders are also kept in `CompleteTweaks-cache` next to the game, so later loads skip the compiler. |
 | **Preload slowdown** | About half a second of choppy motion whenever a section preloads (example: the swamp later in the same chapter). | While the loader works, the main thread sleeps 20 ms every frame, to leave the CPU to the loader. That was sensible for 2007 single-core CPUs; today it caps the game at about 45 fps. At 30 fps the game only sleeps 1 ms, which is why capping to 30 fps "fixed" it. | The main thread only yields instead of sleeping. The loader runs on another core anyway. |
 
@@ -59,6 +55,9 @@ longest 730 ms), all of them without blocking the frame.
 
 ## Installation
 
+There are no releases to download yet, so for now you have to build it from source (see
+[Building from source](#building-from-source)). Ready-to-use releases are planned.
+
 Requirements:
 - The **Steam** version of LEGO Star Wars: The Complete Saga. Other versions are detected and left alone.
 - An ASI loader, for example [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader):
@@ -66,15 +65,14 @@ Requirements:
   [SagaTweaks](https://github.com/rootBrz/SagaTweaks), you already have it.
 
 Steps:
-1. Remove `StudGrab.asi`, `StudGrab.ini` and `StutterFix.asi` from the game folder if you had them.
-2. Download `CompleteTweaks.asi` and `CompleteTweaks.ini` (from the releases, or build them, see below).
-3. Copy both into the game folder, next to `LEGOStarWarsSaga.exe`.
-4. **Linux / Steam Deck (Proton):** Wine only loads a native `dinput8.dll` when asked. Add this to the
+1. Build `CompleteTweaks.asi` and `CompleteTweaks.ini` (see [Building from source](#building-from-source)).
+2. Copy both into the game folder, next to `LEGOStarWarsSaga.exe`.
+3. **Linux / Steam Deck (Proton):** Wine only loads a native `dinput8.dll` if you tell it to. Add this to the
    game's Launch Options in Steam:
    ```
    WINEDLLOVERRIDES="dinput8=n,b" %command%
    ```
-5. Start the game. `CompleteTweaks.log` appears next to the `.asi`. It should say one `Installed: ...` line per
+4. Start the game. `CompleteTweaks.log` shows up next to the `.asi`. It should show one `Installed: ...` line per
    fix, for example:
    ```
    CompleteTweaks 1.0
@@ -88,9 +86,8 @@ optimisation and is rebuilt automatically). Works together with SagaTweaks (they
 
 ## Settings (`CompleteTweaks.ini`)
 
-Only the stud pickup has options. They are the same keys, defaults and meaning as in StudGrab and live in the
-**`[StudGrab]`** section (the section keeps the original name, so an existing `StudGrab.ini` can be renamed to
-`CompleteTweaks.ini` unchanged). The stutter fixes have no options: they are on whenever the `.asi` is installed.
+Only the stud pickup has options, and they live in the **`[StudGrab]`** section (that is just the name of the
+section). The stutter fixes have no options: they are on whenever the `.asi` is installed.
 
 ```ini
 [StudGrab]
@@ -132,7 +129,7 @@ make          # builds CompleteTweaks.asi
 make dist     # dist/CompleteTweaks-1.0.zip: CompleteTweaks.asi, CompleteTweaks.ini, README.md, LICENSE
 ```
 
-Any i686 MinGW-w64 toolchain works on other systems (`i686-w64-mingw32-gcc`, `-as`, `-objcopy`).
+On other systems any i686 MinGW-w64 toolchain works (`i686-w64-mingw32-gcc`, `-as`, `-objcopy`).
 
 What the build does:
 1. Assembles the three hook bodies in `asm/` (`studgrab/grab.s` = floor hit, `studgrab/touch.s` = mid-air,
@@ -144,7 +141,7 @@ What the build does:
 
 - `.asi` files are ordinary Windows DLLs with a different extension. The ASI loader (`dinput8.dll`) is
   loaded by the game as if it were DirectInput, and it loads every `.asi` in the folder.
-- The Steam executable is protected by SteamStub, which decrypts the code after start-up. CompleteTweaks waits
+- The Steam executable is protected by SteamStub, which decrypts the code after start-up. complete-tweaks waits
   until the expected original bytes appear at each fix's patch sites, and patches nothing for a fix whose bytes
   never match. The two fixes are installed independently: if one is not found, the other is still installed, and
   the log says which.
@@ -181,15 +178,16 @@ CompleteTweaks.ini       default configuration
 
 ## Related mods
 
-- StudGrab and StutterFix:
-  the standalone mods this one replaces.
-- [SagaTweaks](https://github.com/rootBrz/SagaTweaks) by rootBrz: works alongside CompleteTweaks.
+- [SagaTweaks](https://github.com/rootBrz/SagaTweaks) by rootBrz: works alongside complete-tweaks.
+- [trilogy-tweaks](https://github.com/MathiusSolis/trilogy-tweaks): widescreen fix for LEGO Star Wars II.
+- [lsw-tweaks](https://github.com/MathiusSolis/lsw-tweaks): add-on for the widescreen patch of LEGO Star Wars (2005).
+- [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): LEGO Pirates of the Caribbean.
 
 ## Credits
 
 - [SagaTweaks](https://github.com/rootBrz/SagaTweaks) by rootBrz: its documentation (`docs/REVERSING.md`,
-  `docs/CLASSES.md`) explained how to dump the SteamStub-decrypted code, gave the first known addresses, and its
-  source gave the file-system function addresses used while tracing. CompleteTweaks does not include SagaTweaks
+  `docs/CLASSES.md`) explained how to dump the SteamStub-decrypted code and gave the first known addresses, and its
+  source gave the file-system function addresses used while tracing. complete-tweaks does not include SagaTweaks
   code and does not touch any address SagaTweaks patches.
 - [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader) by ThirteenAG.
 - Tools: Ghidra, capstone, GNU binutils/MinGW-w64, gdb, Linux `perf`.

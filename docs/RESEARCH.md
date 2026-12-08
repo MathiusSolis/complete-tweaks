@@ -1,12 +1,11 @@
 # Reverse-engineering notes
 
-CompleteTweaks merges two earlier mods, **StudGrab** (stud pickup, part 1) and **StutterFix** (stutter, part 2).
-Each part keeps its original notes, with paths updated to this repository's layout. All addresses are for the
+complete-tweaks bundles two groups of fixes: the **stud pickup** (part 1) and the **stutter fixes** (part 2).
+Each part keeps the notes it was written with, with paths updated to this repository's layout. All addresses are for the
 **Steam** `LEGOStarWarsSaga.exe` (image base `0x400000`, fixed, so addresses in the disassembler equal addresses
 in the running process). There are no symbols: names such as `FUN_0046cc30` are Ghidra's automatic names, and
 every meaning below was inferred from code and from live experiments. Treat them as working hypotheses, not
-ground truth. Mentions of `StudGrab` and `StutterFix` in the text below refer to the original standalone mods; their
-code is now part of `src/completetweaks.c`.
+ground truth. The code of both parts is in `src/completetweaks.c`.
 
 Work was done on Linux (CachyOS, Proton) with the game running, and every change was checked in-game by a
 human player.
@@ -17,11 +16,11 @@ Both fixes live in the zero-filled slack at the end of `.text` (`0x7506DE`..`0x7
 
 | Range | Owner | Content |
 |---|---|---|
-| `0x750700`..`0x750800` | StutterFix | hysteresis hook (`0x750700`, 0x44 bytes) and factor (`0x7507C0`) |
-| `0x750840`..`0x750A00` | StudGrab | floor-hit hook |
-| `0x750A00`..`0x750A20` | StudGrab | data (floor normal, range, mode byte, delays) |
-| `0x750B00`..`0x751000` | StudGrab | mid-air hook |
-| `0x751320` | StutterFix | IAT slot of `D3DXCompileShader` (outside the slack) |
+| `0x750700`..`0x750800` | stutter fixes | hysteresis hook (`0x750700`, 0x44 bytes) and factor (`0x7507C0`) |
+| `0x750840`..`0x750A00` | stud pickup | floor-hit hook |
+| `0x750A00`..`0x750A20` | stud pickup | data (floor normal, range, mode byte, delays) |
+| `0x750B00`..`0x751000` | stud pickup | mid-air hook |
+| `0x751320` | stutter fixes | IAT slot of `D3DXCompileShader` (outside the slack) |
 
 Each fix only checks that its own ranges are empty before writing, so one fix's bytes can never make the other's
 check fail, and the install order does not matter. `src/completetweaks.c` asserts at compile time that the
@@ -29,9 +28,9 @@ assembled code fits in these ranges. Each fix also verifies its own original byt
 
 ---
 
-# Part 1: stud pickup (StudGrab)
+# Part 1: stud pickup
 
-How StudGrab was found and built. All addresses are for the **Steam** `LEGOStarWarsSaga.exe` (image base
+How the stud pickup was found and built. All addresses are for the **Steam** `LEGOStarWarsSaga.exe` (image base
 `0x400000`, fixed, so addresses in the disassembler equal addresses in the running process). There are no
 symbols: names such as `FUN_0046cc30` are Ghidra's automatic names, and every meaning below was inferred
 from code and from live experiments. Treat them as working hypotheses, not ground truth.
@@ -70,12 +69,12 @@ Stud callbacks, as stored in the physics object:
 
 | Offset | Function | When |
 |---|---|---|
-| `+0x1B8` | `0x46B910` | Every impact (plays the drop sound). **StudGrab hook 1.** |
-| `+0x1BC` | `0x42CF20` → `FUN_0042c740(1)` | Every frame while flying (generic touch/collision check). **StudGrab hook 2.** |
+| `+0x1B8` | `0x46B910` | Every impact (plays the drop sound). **Stud pickup hook 1.** |
+| `+0x1BC` | `0x42CF20` → `FUN_0042c740(1)` | Every frame while flying (generic touch/collision check). **Stud pickup hook 2.** |
 | `+0x1C8` | `0x46CC30` | When it comes to rest: turns it into a lying pickup (table `game+0x50B8`, 64 × 0x2C). |
 | `+0x1CC` | `0x46CB50` | When the slot is recycled. |
 
-`+0x1C8 == 0x46CC30` is how StudGrab tells a stud apart from every other physics object, such as debris.
+`+0x1C8 == 0x46CC30` is how the mod tells a stud apart from every other physics object, such as debris.
 
 ### "At rest" rule (`FUN_0064eb00`, around `0x64ED1F`)
 
@@ -168,7 +167,7 @@ picked up about when they land. The cause was not found. Candidates for whoever 
 | `0x750A00` | 0x14 | data: 0.5, range, mode byte, floor delay, air delay |
 | `0x750B00` | ~0x170 | mid-air hook (`asm/studgrab/touch.s`) |
 
-`0x7506DE`–`0x751000` is the zero-filled slack at the end of `.text`, mapped executable. CompleteTweaks checks that the StudGrab ranges are still all zeros before writing. Both hooks run the displaced original instructions and jump back, so the
+`0x7506DE`–`0x751000` is the zero-filled slack at the end of `.text`, mapped executable. complete-tweaks checks that the stud pickup ranges are still all zeros before writing. Both hooks run the displaced original instructions and jump back, so the
 game's own behaviour continues whenever the mod does not collect.
 
 ## 1.6 Tools in this repository
@@ -178,7 +177,7 @@ game's own behaviour continues whenever the mod does not collect.
 | `tools/studgrab/research/dump_text.py PID EXE OUT` | Copy decrypted code from the running game into an analysable exe. |
 | `tools/studgrab/research/xref.py EXE ADDR…` | List code references to an address. |
 | `tools/studgrab/ghidra/Decomp.java` | Headless Ghidra post-script: decompile the functions containing given addresses. |
-| `tools/studgrab/research/stud_mod.py PID apply <mode> <range> \| level x \| margin m \| revert \| status` | Apply or tune the StudGrab hooks live, without restarting (uses `build/*.bin`). |
+| `tools/studgrab/research/stud_mod.py PID apply <mode> <range> \| level x \| margin m \| revert \| status` | Apply or tune the stud pickup hooks live, without restarting (uses `build/*.bin`). |
 | `tools/studgrab/research/stud_live.py` | Experiment 2 (stud-only rest threshold). Kept for reference. |
 | `tools/studgrab/research/airflag.py` | Experiment 3 (character flag). **Breaks movement**, reference only. |
 | `tools/studgrab/research/poke.py PID ADDR FLOAT` | Write one float in the running game. |
@@ -195,9 +194,9 @@ Never commit game executables or dumps. Each person has to dump their own copy.
 
 ---
 
-# Part 2: stutter (StutterFix)
+# Part 2: stutter
 
-How StutterFix was found and built. All addresses are for the **Steam** `LEGOStarWarsSaga.exe` (image base
+How the stutter fixes were found and built. All addresses are for the **Steam** `LEGOStarWarsSaga.exe` (image base
 `0x400000`, fixed). There are no symbols: names such as `FUN_005606d0` are Ghidra's automatic names, and every
 meaning below was inferred from code and from live experiments. Treat them as working hypotheses.
 
@@ -364,8 +363,8 @@ cutscenes that used to stutter.
 | `0x4FF0E1` | 4 | `31 c0 90 90` (Sleep 0), original `8b 44 24 04` |
 | `0x751320` | 4 | import slot `D3DXCompileShader` → `CachedCompileShader` in the `.asi` (checked to hold the real export first) |
 
-`0x7506DE`–`0x751000` is zero-filled slack at the end of `.text`. StudGrab uses `0x750840`–`0x751000` and checks
-that range is empty, so StutterFix stays below `0x750800`. StutterFix checks its own range is empty before
+`0x7506DE`–`0x751000` is zero-filled slack at the end of `.text`. The stud pickup uses `0x750840`–`0x751000` and checks
+that range is empty, so the stutter fixes stay below `0x750800`. They check their own range is empty before
 writing.
 
 ## 2.8 Tools in this repository

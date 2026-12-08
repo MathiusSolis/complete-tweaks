@@ -1,33 +1,27 @@
-# CompleteTweaks
+# complete-tweaks
 
 > **Hecho con IA.** La ingeniería inversa, el parche y esta documentación los hizo un asistente de IA (Claude, de
-> Anthropic), trabajando en vivo sobre el juego con el autor, que probó cada paso en el juego y decidió cómo debía
-> verse el resultado. El autor es programador, pero no especialista en bajo nivel/x86 ni en modding de juegos. Todo
-> lo necesario para comprobar, recompilar o mejorar el trabajo está en este repositorio, para que alguien con esa
-> experiencia pueda verificarlo o llevarlo más allá. Ver [docs/RESEARCH.md](docs/RESEARCH.md) (en inglés).
+> Anthropic), trabajando en el juego en vivo con el autor. El autor probó cada paso en el juego y decidió cómo debía
+> verse el resultado. Es programador, pero no especialista en bajo nivel/x86 ni en modding de juegos. En este
+> repositorio está todo lo necesario para comprobar, recompilar o mejorar el trabajo, para que alguien con esa
+> experiencia pueda verificarlo o seguir desde ahí. Ver [docs/RESEARCH.md](docs/RESEARCH.md) (en inglés).
 
 [English](README.md) · **Español**
 
-Un pequeño mod para **LEGO Star Wars: The Complete Saga** (PC, Steam) que reúne cuatro correcciones en un solo
-`.asi`:
+**complete-tweaks** es un mod pequeño para **LEGO Star Wars: The Complete Saga** (PC, Steam) que reúne cuatro
+correcciones en un solo `.asi`:
 
 - **Recogida de piezas:** tu personaje recoge las piezas **en cuanto caen donde estás**, como se siente en LEGO Star
-  Wars II y los juegos LEGO posteriores, en lugar de esperar a que cada pieza termine de rebotar.
-- **Tres correcciones de tirones:** elimina los tirones que produce el juego mientras precarga la siguiente parte de un
-  nivel en segundo plano y mientras compila shaders durante la partida.
-
-CompleteTweaks **reemplaza** a los mods anteriores StudGrab y
-StutterFix, que contiene con exactamente el mismo comportamiento,
-las mismas direcciones y las mismas comprobaciones. No los uses juntos: al instalar CompleteTweaks, **borra
-`StudGrab.asi`, `StudGrab.ini` y `StutterFix.asi`** (y, si quieres, la carpeta `StutterFix-cache`) de la carpeta del
-juego.
+  Wars II y en los juegos LEGO posteriores, en vez de esperar a que cada pieza termine de rebotar.
+- **Tres correcciones de tirones:** eliminan los tirones que provoca el juego mientras precarga la siguiente parte de
+  un nivel en segundo plano y mientras compila shaders durante la partida.
 
 ## Qué corrige
 
 ### Recogida de piezas
 
 En The Complete Saga, una pieza que sale de un objeto roto es un objeto físico. El juego solo la convierte en algo que
-puedes recoger una vez que ha **dejado de rebotar por completo**. Si ya estás parado ahí, igualmente tienes que
+puedes recoger una vez que ha **dejado de rebotar por completo**. Si ya estás parado ahí, igual tienes que
 esperar.
 
 Cada vez que una pieza **toca el suelo**, el mod comprueba si un jugador que puede recoger (vivo, sin reaparecer) está
@@ -49,7 +43,7 @@ Cada nivel se divide en secciones. Mientras juegas, el juego carga en un hilo en
 la salida más cercana, para que entrar en ella sea instantáneo. Dos cosas de ese sistema causan tirones visibles, tanto
 en Windows como en Linux y sin importar la velocidad del disco:
 
-| Problema | Dónde se nota | Qué hace el juego | CompleteTweaks |
+| Problema | Dónde se nota | Qué hace el juego | complete-tweaks |
 |---|---|---|---|
 | **Vaivén de precarga** | Tirones constantes mientras permaneces en una zona, cada vez que vas allí. Ejemplo: Episodio I capítulo 2, donde el personaje de salto alto derriba los pilares. | Solo tiene espacio para una sección precargada. Cuando dos salidas están casi a la misma distancia, la "más cercana" cambia sin parar y el juego carga la sección A, la descarta, carga la C, la descarta... unas dos veces por segundo, sin descanso. | La sección ya precargada se conserva hasta que otra salida esté claramente más cerca (histéresis). |
 | **Compilación de shaders** | Un tirón fuerte de 100-700 ms la primera vez que aparece en una sesión un material, efecto o escena nuevos: en mitad de los niveles, en escenas, tras las cargas. Desaparece al reiniciar el nivel y vuelve al reiniciar el juego. | El motor compila sus shaders desde código fuente HLSL en tiempo de ejecución con `D3DXCompileShader`, en el hilo de carga, **mientras mantiene el bloqueo de renderizado del motor**. El hilo principal necesita ese bloqueo para dibujar un fotograma, así que espera hasta que termina la compilación. | El bloqueo de renderizado se libera mientras se compila un shader (compilar nunca toca el dispositivo gráfico) y se retoma después, de modo que el juego sigue dibujando. Además, los shaders compilados se guardan en `CompleteTweaks-cache` junto al juego, de modo que las cargas posteriores se saltan el compilador. |
@@ -61,22 +55,24 @@ total, el más largo de 730 ms), todos sin bloquear el fotograma.
 
 ## Instalación
 
+Por ahora no hay releases para descargar: hay que compilarlo (ver [Compilar desde el código fuente](#compilar-desde-el-código-fuente)).
+Más adelante se publicarán releases listas para usar.
+
 Requisitos:
-- La versión de **Steam** de LEGO Star Wars: The Complete Saga. Las demás versiones se detectan y se dejan sin tocar.
+- La versión de **Steam** de LEGO Star Wars: The Complete Saga. Las otras versiones se detectan y no se tocan.
 - Un cargador de ASI, por ejemplo [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader):
   `dinput8.dll` (compilación Win32) en la carpeta del juego. Si ya usas
   [SagaTweaks](https://github.com/rootBrz/SagaTweaks), ya lo tienes.
 
 Pasos:
-1. Quita `StudGrab.asi`, `StudGrab.ini` y `StutterFix.asi` de la carpeta del juego si los tenías.
-2. Descarga `CompleteTweaks.asi` y `CompleteTweaks.ini` (de las versiones publicadas, o compílalos, ver abajo).
-3. Copia ambos a la carpeta del juego, junto a `LEGOStarWarsSaga.exe`.
-4. **Linux / Steam Deck (Proton):** Wine solo carga un `dinput8.dll` nativo cuando se le pide. Añade esto a las
+1. Compila `CompleteTweaks.asi` y `CompleteTweaks.ini` (ver [Compilar desde el código fuente](#compilar-desde-el-código-fuente)).
+2. Copia ambos a la carpeta del juego, junto a `LEGOStarWarsSaga.exe`.
+3. **Linux / Steam Deck (Proton):** Wine solo carga un `dinput8.dll` nativo si se lo indicas. Agrega esto a las
    Opciones de lanzamiento del juego en Steam:
    ```
    WINEDLLOVERRIDES="dinput8=n,b" %command%
    ```
-5. Inicia el juego. `CompleteTweaks.log` aparece junto al `.asi`. Debería mostrar una línea `Installed: ...` por cada
+4. Inicia el juego. `CompleteTweaks.log` aparece junto al `.asi`. Debería mostrar una línea `Installed: ...` por cada
    corrección, por ejemplo:
    ```
    CompleteTweaks 1.0
@@ -90,10 +86,8 @@ optimización y se reconstruye automáticamente). Funciona junto con SagaTweaks 
 
 ## Configuración (`CompleteTweaks.ini`)
 
-Solo la recogida de piezas tiene opciones. Son las mismas claves, valores predeterminados y significado que en
-StudGrab y viven en la sección **`[StudGrab]`** (la sección conserva el nombre original, de modo que un `StudGrab.ini`
-existente se puede renombrar a `CompleteTweaks.ini` sin cambios). Las correcciones de tirones no tienen opciones:
-están activas siempre que el `.asi` esté instalado.
+Solo la recogida de piezas tiene opciones, y están en la sección **`[StudGrab]`** (ese es solo el nombre de la
+sección). Las correcciones de tirones no tienen opciones: están activas siempre que el `.asi` esté instalado.
 
 ```ini
 [StudGrab]
@@ -147,9 +141,9 @@ Qué hace la compilación:
 
 - Los archivos `.asi` son DLL normales de Windows con otra extensión. El juego carga el cargador de ASI
   (`dinput8.dll`) como si fuera DirectInput, y este carga todos los `.asi` de la carpeta.
-- El ejecutable de Steam está protegido por SteamStub, que descifra el código tras el arranque. CompleteTweaks espera
+- El ejecutable de Steam está protegido por SteamStub, que descifra el código tras el arranque. complete-tweaks espera
   hasta que aparezcan los bytes originales esperados en los puntos de parcheo de cada corrección, y no parchea nada
-  para una corrección cuyos bytes nunca coinciden. Las dos correcciones se instalan de forma independiente: si una no
+  en una corrección cuyos bytes nunca coinciden. Las dos correcciones se instalan de forma independiente: si una no
   se encuentra, la otra se instala igualmente, y el registro indica cuál.
 - Ambas correcciones guardan su código en espacio sin usar al final de la sección de código del ejecutable, en rangos
   disjuntos (`0x750700`-`0x750800` para el hook de tirones, `0x750840`-`0x751000` para los hooks de piezas).
@@ -187,16 +181,17 @@ CompleteTweaks.ini       default configuration
 
 ## Mods relacionados
 
-- StudGrab y StutterFix:
-  los mods independientes que este reemplaza.
-- [SagaTweaks](https://github.com/rootBrz/SagaTweaks) de rootBrz: funciona junto con CompleteTweaks.
+- [SagaTweaks](https://github.com/rootBrz/SagaTweaks) de rootBrz: funciona junto con complete-tweaks.
+- [trilogy-tweaks](https://github.com/MathiusSolis/trilogy-tweaks): corrección panorámica para LEGO Star Wars II.
+- [lsw-tweaks](https://github.com/MathiusSolis/lsw-tweaks): complemento del parche panorámico de LEGO Star Wars (2005).
+- [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): LEGO Pirates of the Caribbean.
 
 ## Créditos
 
 - [SagaTweaks](https://github.com/rootBrz/SagaTweaks) de rootBrz: su documentación (`docs/REVERSING.md`,
-  `docs/CLASSES.md`) explicó cómo volcar el código descifrado de SteamStub, dio las primeras direcciones conocidas, y
+  `docs/CLASSES.md`) explicó cómo volcar el código descifrado de SteamStub y dio las primeras direcciones conocidas, y
   su código fuente dio las direcciones de las funciones del sistema de archivos usadas durante el rastreo.
-  CompleteTweaks no incluye código de SagaTweaks y no toca ninguna dirección que SagaTweaks parchee.
+  complete-tweaks no incluye código de SagaTweaks y no toca ninguna dirección que SagaTweaks parchee.
 - [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader) de ThirteenAG.
 - Herramientas: Ghidra, capstone, GNU binutils/MinGW-w64, gdb, Linux `perf`.
 

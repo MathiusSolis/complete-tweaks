@@ -54,6 +54,15 @@ Probado en el Episodio I capítulo 2 y en escenas del modo historia, a 120 fps, 
 caché de shaders vacía: no quedó ningún tirón. En esa sesión el juego compiló 398 shaders (3.4 s de compilación en
 total, el más largo de 730 ms), todos sin bloquear el fotograma.
 
+## Versiones de las tiendas
+
+El objetivo es que funcione con las versiones de **Steam** y de **GOG**. Por ahora solo está probado con la de Steam.
+La de GOG suele traer el mismo juego sin la protección de Steam, pero su ejecutable no tiene por qué ser idéntico, así
+que está pendiente de comprobar. Si el mod no reconoce el ejecutable, no toca nada y lo indica en el registro.
+
+Para cualquier otra versión, el código está abierto: las direcciones y cómo se encontró cada una están en
+[docs/RESEARCH.md](docs/RESEARCH.md) (en inglés), así que se puede adaptar, a mano o con ayuda de una IA.
+
 ## Instalación
 
 Por ahora no hay releases para descargar: hay que compilarlo (ver [Compilar desde el código fuente](#compilar-desde-el-código-fuente)).

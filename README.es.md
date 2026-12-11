@@ -1,10 +1,11 @@
 # complete-tweaks
 
-> **Hecho con IA.** La ingeniería inversa, el parche y esta documentación los hizo un asistente de IA (Claude, de
-> Anthropic), trabajando en el juego en vivo con el autor. El autor probó cada paso en el juego y decidió cómo debía
-> verse el resultado. Es programador, pero no especialista en bajo nivel/x86 ni en modding de juegos. En este
-> repositorio está todo lo necesario para comprobar, recompilar o mejorar el trabajo, para que alguien con esa
-> experiencia pueda verificarlo o seguir desde ahí. Ver [docs/RESEARCH.md](docs/RESEARCH.md) (en inglés).
+> **Hecho con IA.** Todo lo técnico de este repositorio lo hizo Claude, el asistente de IA de Anthropic: la
+> ingeniería inversa, el código y la documentación. Trabajamos juntos sobre el juego en vivo: yo probé cada paso y
+> decidí cómo tenía que quedar, y el resultado es el que buscaba. No revisé el código en detalle; soy programador,
+> pero no especialista en bajo nivel/x86 ni en modding de juegos. Por eso dejé aquí todo lo necesario para comprobar,
+> recompilar o mejorar el trabajo, por si alguien con esa experiencia quiere revisarlo o llevarlo más lejos. Ver
+> [docs/RESEARCH.md](docs/RESEARCH.md) (en inglés).
 
 [English](README.md) · **Español**
 
@@ -185,6 +186,8 @@ CompleteTweaks.ini       default configuration
 - [trilogy-tweaks](https://github.com/MathiusSolis/trilogy-tweaks): corrección panorámica para LEGO Star Wars II.
 - [lsw-tweaks](https://github.com/MathiusSolis/lsw-tweaks): complemento del parche panorámico de LEGO Star Wars (2005).
 - [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): LEGO Pirates of the Caribbean.
+- [indy-tweaks](https://github.com/MathiusSolis/indy-tweaks): LEGO Indiana Jones: The Original Adventures.
+- [indy-adventures-tweaks](https://github.com/MathiusSolis/indy-adventures-tweaks): LEGO Indiana Jones 2: The Adventure Continues.
 
 ## Créditos
 

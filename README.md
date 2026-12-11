@@ -199,6 +199,7 @@ CompleteTweaks.ini       default configuration
 - [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): LEGO Pirates of the Caribbean.
 - [indy-tweaks](https://github.com/MathiusSolis/indy-tweaks): LEGO Indiana Jones: The Original Adventures.
 - [indy-adventures-tweaks](https://github.com/MathiusSolis/indy-adventures-tweaks): LEGO Indiana Jones 2: The Adventure Continues.
+- [lego-batman2-tweaks](https://github.com/MathiusSolis/lego-batman2-tweaks): LEGO Batman 2: DC Super Heroes.
 
 ## Credits
 

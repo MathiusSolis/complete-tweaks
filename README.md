@@ -56,8 +56,8 @@ longest 730 ms), all of them without blocking the frame.
 
 ## Coming later
 
-- A **camera field-of-view (FOV)** setting, like the one in
-  [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): useful on wide screens, where the view can feel too tight.
+- A **camera field-of-view (FOV)** setting. On very wide screens the game can feel zoomed in; the FOV setting
+  pulls the camera back a little so you see more around you.
 
 ## Store versions
 

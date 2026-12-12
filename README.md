@@ -54,6 +54,11 @@ Tested in Episode I chapter 2 and in story-mode cutscenes, at 120 fps, from a fr
 shader cache: no stutter left. In that session the game compiled 398 shaders (3.4 s of compiling in total, the
 longest 730 ms), all of them without blocking the frame.
 
+## Coming later
+
+- A **camera field-of-view (FOV)** setting, like the one in
+  [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): useful on wide screens, where the view can feel too tight.
+
 ## Store versions
 
 The goal is for it to work with both the **Steam** and the **GOG** versions. For now it has only been tested with the

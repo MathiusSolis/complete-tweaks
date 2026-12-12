@@ -54,6 +54,12 @@ Probado en el Episodio I capítulo 2 y en escenas del modo historia, a 120 fps, 
 caché de shaders vacía: no quedó ningún tirón. En esa sesión el juego compiló 398 shaders (3.4 s de compilación en
 total, el más largo de 730 ms), todos sin bloquear el fotograma.
 
+## Próximamente
+
+- Un ajuste del **campo de visión (FOV)** de la cámara, como el de
+  [pirates-tweaks](https://github.com/MathiusSolis/pirates-tweaks): útil en pantallas panorámicas, donde la vista puede
+  sentirse demasiado cerrada.
+
 ## Versiones de las tiendas
 
 El objetivo es que funcione con las versiones de **Steam** y de **GOG**. Por ahora solo está probado con la de Steam.

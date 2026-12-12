@@ -201,6 +201,7 @@ CompleteTweaks.ini       default configuration
 - [indy-adventures-tweaks](https://github.com/MathiusSolis/indy-adventures-tweaks): LEGO Indiana Jones 2: The Adventure Continues.
 - [lego-batman2-tweaks](https://github.com/MathiusSolis/lego-batman2-tweaks): LEGO Batman 2: DC Super Heroes.
 - The LEGO Movie Videogame: [lego-movie-tweaks](https://github.com/MathiusSolis/lego-movie-tweaks).
+- LEGO Jurassic World: [lego-jurassic-world-tweaks](https://github.com/MathiusSolis/lego-jurassic-world-tweaks).
 
 ## Credits
 

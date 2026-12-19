@@ -50,9 +50,10 @@ Windows and on Linux alike, and regardless of disk speed:
 | **Shader compilation** | A hard hitch of 100-700 ms the first time a new material, effect or cutscene appears in a session: in the middle of levels, in cutscenes, after loads. Gone after a restart of the level, back after a restart of the game. | The engine compiles its shaders from HLSL source at run time with `D3DXCompileShader`, on the loader thread, **while holding the engine's render lock**. The main thread needs that lock to draw a frame, so it waits until the compile is done. | The render lock is released while a shader compiles (compiling never touches the graphics device) and taken back afterwards, so the game keeps drawing. Compiled shaders are also kept in `CompleteTweaks-cache` next to the game, so later loads skip the compiler. |
 | **Preload slowdown** | About half a second of choppy motion whenever a section preloads (example: the swamp later in the same chapter). | While the loader works, the main thread sleeps 20 ms every frame, to leave the CPU to the loader. That was sensible for 2007 single-core CPUs; today it caps the game at about 45 fps. At 30 fps the game only sleeps 1 ms, which is why capping to 30 fps "fixed" it. | The main thread only yields instead of sleeping. The loader runs on another core anyway. |
 
-Tested in Episode I chapter 2 and in story-mode cutscenes, at 120 fps, from a fresh start of the game with an empty
-shader cache: no stutter left. In that session the game compiled 398 shaders (3.4 s of compiling in total, the
-longest 730 ms), all of them without blocking the frame.
+The fixes do not depend on the frame rate: they should work just the same at any rate the game supports. They were
+tested in Episode I chapter 2 and in story-mode cutscenes, at 120 fps, from a fresh start of the game with an empty
+shader cache: no stutter left. In that session the game compiled 398 shaders (3.4 s of compiling in total, the longest
+730 ms), all of them without blocking the frame.
 
 ## Coming later
 

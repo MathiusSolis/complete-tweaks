@@ -50,8 +50,9 @@ en Windows como en Linux y sin importar la velocidad del disco:
 | **Compilación de shaders** | Un tirón fuerte de 100-700 ms la primera vez que aparece en una sesión un material, efecto o escena nuevos: en mitad de los niveles, en escenas, tras las cargas. Desaparece al reiniciar el nivel y vuelve al reiniciar el juego. | El motor compila sus shaders desde código fuente HLSL en tiempo de ejecución con `D3DXCompileShader`, en el hilo de carga, **mientras mantiene el bloqueo de renderizado del motor**. El hilo principal necesita ese bloqueo para dibujar un fotograma, así que espera hasta que termina la compilación. | El bloqueo de renderizado se libera mientras se compila un shader (compilar nunca toca el dispositivo gráfico) y se retoma después, de modo que el juego sigue dibujando. Además, los shaders compilados se guardan en `CompleteTweaks-cache` junto al juego, de modo que las cargas posteriores se saltan el compilador. |
 | **Ralentización por precarga** | Cerca de medio segundo de movimiento entrecortado cada vez que se precarga una sección (ejemplo: el pantano más adelante en el mismo capítulo). | Mientras el cargador trabaja, el hilo principal duerme 20 ms en cada fotograma para dejar la CPU al cargador. Eso era sensato para las CPU de un solo núcleo de 2007; hoy limita el juego a unos 45 fps. A 30 fps el juego solo duerme 1 ms, por eso limitar a 30 fps lo "arreglaba". | El hilo principal solo cede el turno en lugar de dormir. El cargador corre en otro núcleo de todos modos. |
 
-Probado en el Episodio I capítulo 2 y en escenas del modo historia, a 120 fps, desde un inicio limpio del juego con la
-caché de shaders vacía: no quedó ningún tirón. En esa sesión el juego compiló 398 shaders (3.4 s de compilación en
+Las correcciones no dependen de la tasa de FPS: deberían funcionar igual a cualquiera que el juego soporte. Se
+probaron en el Episodio I capítulo 2 y en escenas del modo historia, a 120 FPS, desde un inicio limpio del juego con
+la caché de shaders vacía: no quedó ningún tirón. En esa sesión el juego compiló 398 shaders (3.4 s de compilación en
 total, el más largo de 730 ms), todos sin bloquear el fotograma.
 
 ## Próximamente

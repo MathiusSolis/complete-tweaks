@@ -38,21 +38,61 @@ vuelo al HUD y sonido. Si no, la pieza sigue rebotando con normalidad.
 Es una aproximación ajustada a ojo, no idéntica a LEGO Star Wars II; la comparación está en
 [docs/RESEARCH.md](docs/RESEARCH.md) (en inglés) (parte 1).
 
-### Tirones
+### Tirones (stuttering)
+
+> [!NOTE]
+> **Los tirones no tienen que ver con la tasa de FPS en sí**, sino con cómo trabaja el juego por dentro: carga, espera
+> y prepara los shaders de una forma que detiene el dibujo. Eso es lo que corrige el mod. Juegues a 60, a 200 o a 400
+> FPS, ocurren igual; solo que mientras más alta es la tasa, más se notan.
+>
+> Probado entre 60 y 120 FPS. A tasas mayores debería funcionar igual, siempre que el juego las soporte: eso depende
+> del juego y no de estas correcciones.
 
 Cada nivel se divide en secciones. Mientras juegas, el juego carga en un hilo en segundo plano la sección que hay tras
-la salida más cercana, para que entrar en ella sea instantáneo. Dos cosas de ese sistema causan tirones visibles, tanto
+la salida más cercana, para que entrar en ella sea instantáneo. Tres cosas de ese sistema causan tirones visibles, tanto
 en Windows como en Linux y sin importar la velocidad del disco:
 
-| Problema | Dónde se nota | Qué hace el juego | complete-tweaks |
-|---|---|---|---|
-| **Vaivén de precarga** | Tirones constantes mientras permaneces en una zona, cada vez que vas allí. Ejemplo: Episodio I capítulo 2, donde el personaje de salto alto derriba los pilares. | Solo tiene espacio para una sección precargada. Cuando dos salidas están casi a la misma distancia, la "más cercana" cambia sin parar y el juego carga la sección A, la descarta, carga la C, la descarta... unas dos veces por segundo, sin descanso. | La sección ya precargada se conserva hasta que otra salida esté claramente más cerca (histéresis). |
-| **Compilación de shaders** | Un tirón fuerte de 100-700 ms la primera vez que aparece en una sesión un material, efecto o escena nuevos: en mitad de los niveles, en escenas, tras las cargas. Desaparece al reiniciar el nivel y vuelve al reiniciar el juego. | El motor compila sus shaders desde código fuente HLSL en tiempo de ejecución con `D3DXCompileShader`, en el hilo de carga, **mientras mantiene el bloqueo de renderizado del motor**. El hilo principal necesita ese bloqueo para dibujar un fotograma, así que espera hasta que termina la compilación. | El bloqueo de renderizado se libera mientras se compila un shader (compilar nunca toca el dispositivo gráfico) y se retoma después, de modo que el juego sigue dibujando. Además, los shaders compilados se guardan en `CompleteTweaks-cache` junto al juego, de modo que las cargas posteriores se saltan el compilador. |
-| **Ralentización por precarga** | Cerca de medio segundo de movimiento entrecortado cada vez que se precarga una sección (ejemplo: el pantano más adelante en el mismo capítulo). | Mientras el cargador trabaja, el hilo principal duerme 20 ms en cada fotograma para dejar la CPU al cargador. Eso era sensato para las CPU de un solo núcleo de 2007; hoy limita el juego a unos 45 fps. A 30 fps el juego solo duerme 1 ms, por eso limitar a 30 fps lo "arreglaba". | El hilo principal solo cede el turno en lugar de dormir. El cargador corre en otro núcleo de todos modos. |
+#### Tirones por precarga repetida
 
-Las correcciones no dependen de la tasa de FPS: deberían funcionar igual a cualquiera que el juego soporte. Se
-probaron en el Episodio I capítulo 2 y en escenas del modo historia, a 120 FPS, desde un inicio limpio del juego con
-la caché de shaders vacía: no quedó ningún tirón. En esa sesión el juego compiló 398 shaders (3.4 s de compilación en
+Tirones constantes mientras permaneces en una zona, cada vez que vas allí. Ejemplo: Episodio I capítulo 2, donde el
+personaje de salto alto derriba los pilares.
+
+El juego solo tiene espacio para una sección precargada. Cuando dos salidas están casi a la misma distancia, la "más
+cercana" cambia sin parar y el juego carga la sección A, la descarta, carga la C, la descarta... unas dos veces por segundo,
+sin descanso.
+
+**Con complete-tweaks:** la sección ya precargada se conserva hasta que otra salida esté claramente más cerca
+(histéresis).
+
+#### Tirones por compilación de shaders
+
+Un tirón fuerte de 100-700 ms la primera vez que aparece en una sesión un material, efecto o escena nuevos: en mitad
+de los niveles, en escenas, tras las cargas. Desaparece al reiniciar el nivel y vuelve al reiniciar el juego.
+
+El motor compila sus shaders desde código fuente HLSL en tiempo de ejecución con `D3DXCompileShader`, en el hilo de
+carga, **mientras mantiene el bloqueo de renderizado del motor**. El hilo principal necesita ese bloqueo para dibujar
+un fotograma, así que espera hasta que termina la compilación.
+
+**Con complete-tweaks:** el bloqueo de renderizado se libera mientras se compila un shader (compilar nunca toca el
+dispositivo gráfico) y se retoma después, de modo que el juego sigue dibujando. Además, los shaders compilados se
+guardan en `CompleteTweaks-cache` junto al juego, de modo que las cargas posteriores se saltan el compilador.
+
+#### Movimiento entrecortado durante la precarga
+
+Cerca de medio segundo de movimiento entrecortado cada vez que se precarga una sección (ejemplo: el pantano más
+adelante en el mismo capítulo).
+
+Mientras el cargador trabaja, el hilo principal duerme 20 ms en cada fotograma para dejar la CPU al cargador. Eso era
+sensato para las CPU de un solo núcleo de 2007; hoy limita el juego a unos 45 fps. A 30 fps el juego solo duerme 1 ms,
+por eso limitar a 30 fps lo "arreglaba".
+
+**Con complete-tweaks:** el hilo principal solo cede el turno en lugar de dormir. El cargador corre en otro núcleo de
+todos modos.
+
+#### Resultados
+
+Probado en el Episodio I capítulo 2 y en escenas del modo historia, a 120 FPS, desde un inicio limpio del juego con la
+caché de shaders vacía: no quedó ningún tirón. En esa sesión el juego compiló 398 shaders (3.4 s de compilación en
 total, el más largo de 730 ms), todos sin bloquear el fotograma.
 
 ## Próximamente

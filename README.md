@@ -38,20 +38,57 @@ flying-to-HUD effect and sound. If not, the stud keeps bouncing normally.
 It is an approximation tuned by feel, not identical to LEGO Star Wars II; the comparison is in
 [docs/RESEARCH.md](docs/RESEARCH.md) (part 1).
 
-### Stutter
+### Stuttering
+
+> [!NOTE]
+> **The hitches have nothing to do with the frame rate itself**, but with how the game works inside: it loads, waits
+> and prepares the shaders in a way that stops drawing. That is what the mod fixes. Whether you play at 60, 200 or 400
+> fps, they happen just the same; only that the higher the rate, the more you notice them.
+>
+> Tested between 60 and 120 fps. At higher rates it should work just the same, as long as the game supports them: that
+> depends on the game and not on these fixes.
 
 Each level is split into sections. While you play, the game loads the section behind the nearest exit in a
-background thread, so that walking into it is instant. Two things in that system cause visible stutter, on
+background thread, so that walking into it is instant. Three things in that system cause visible stutter, on
 Windows and on Linux alike, and regardless of disk speed:
 
-| Problem | Where you notice it | What the game does | complete-tweaks |
-|---|---|---|---|
-| **Preload ping-pong** | Constant hitches while you stay in one area, every time you go there. Example: Episode I chapter 2, where the high-jump character pulls the pillars down. | It only has room for one preloaded section. When two exits are about equally far, the "nearest" one keeps flipping, and the game loads section A, throws it away, loads C, throws it away... about twice a second, nonstop. | The section that is already preloaded is kept until another exit is clearly closer (hysteresis). |
-| **Shader compilation** | A hard hitch of 100-700 ms the first time a new material, effect or cutscene appears in a session: in the middle of levels, in cutscenes, after loads. Gone after a restart of the level, back after a restart of the game. | The engine compiles its shaders from HLSL source at run time with `D3DXCompileShader`, on the loader thread, **while holding the engine's render lock**. The main thread needs that lock to draw a frame, so it waits until the compile is done. | The render lock is released while a shader compiles (compiling never touches the graphics device) and taken back afterwards, so the game keeps drawing. Compiled shaders are also kept in `CompleteTweaks-cache` next to the game, so later loads skip the compiler. |
-| **Preload slowdown** | About half a second of choppy motion whenever a section preloads (example: the swamp later in the same chapter). | While the loader works, the main thread sleeps 20 ms every frame, to leave the CPU to the loader. That was sensible for 2007 single-core CPUs; today it caps the game at about 45 fps. At 30 fps the game only sleeps 1 ms, which is why capping to 30 fps "fixed" it. | The main thread only yields instead of sleeping. The loader runs on another core anyway. |
+#### Hitches from repeated preloading
 
-The fixes do not depend on the frame rate: they should work just the same at any rate the game supports. They were
-tested in Episode I chapter 2 and in story-mode cutscenes, at 120 fps, from a fresh start of the game with an empty
+Constant hitches while you stay in one area, every time you go there. Example: Episode I chapter 2, where the
+high-jump character pulls the pillars down.
+
+The game only has room for one preloaded section. When two exits are about equally far, the "nearest" one keeps flipping,
+and the game loads section A, throws it away, loads C, throws it away... about twice a second, nonstop.
+
+**With complete-tweaks:** the section that is already preloaded is kept until another exit is clearly closer
+(hysteresis).
+
+#### Hitches from shader compilation
+
+A hard hitch of 100-700 ms the first time a new material, effect or cutscene appears in a session: in the middle of
+levels, in cutscenes, after loads. Gone after a restart of the level, back after a restart of the game.
+
+The engine compiles its shaders from HLSL source at run time with `D3DXCompileShader`, on the loader thread, **while
+holding the engine's render lock**. The main thread needs that lock to draw a frame, so it waits until the compile is
+done.
+
+**With complete-tweaks:** the render lock is released while a shader compiles (compiling never touches the graphics
+device) and taken back afterwards, so the game keeps drawing. Compiled shaders are also kept in `CompleteTweaks-cache`
+next to the game, so later loads skip the compiler.
+
+#### Choppy motion during the preload
+
+About half a second of choppy motion whenever a section preloads (example: the swamp later in the same chapter).
+
+While the loader works, the main thread sleeps 20 ms every frame, to leave the CPU to the loader. That was sensible
+for 2007 single-core CPUs; today it caps the game at about 45 fps. At 30 fps the game only sleeps 1 ms, which is why
+capping to 30 fps "fixed" it.
+
+**With complete-tweaks:** the main thread only yields instead of sleeping. The loader runs on another core anyway.
+
+#### Results
+
+Tested in Episode I chapter 2 and in story-mode cutscenes, at 120 fps, from a fresh start of the game with an empty
 shader cache: no stutter left. In that session the game compiled 398 shaders (3.4 s of compiling in total, the longest
 730 ms), all of them without blocking the frame.
 

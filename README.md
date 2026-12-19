@@ -234,6 +234,18 @@ docs/RESEARCH.md         reverse-engineering notes and findings (part 1 stud pic
 CompleteTweaks.ini       default configuration
 ```
 
+## Bugs and contributing
+
+If you find a bug, something that does not work well or a new problem in the game, for example at high frame rates, open
+an [issue](https://github.com/MathiusSolis/complete-tweaks/issues) in this repository. It helps a lot to say:
+- in which level it happens, and when;
+- your frame rate, and whether you play on Windows or Linux;
+- whether it also happens without the mod;
+- the mod's log file (`CompleteTweaks.log`).
+
+If you want to fix it yourself, pull requests are welcome. The idea is to gather the improvements here, so that they
+are useful to everyone.
+
 ## Related mods
 
 - [SagaTweaks](https://github.com/rootBrz/SagaTweaks) by rootBrz: works alongside complete-tweaks.
